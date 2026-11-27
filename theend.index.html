@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="uk">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Для тебя</title>
+    <title>Останнє слово</title>
     <style>
         * {
             margin: 0;
@@ -39,25 +39,32 @@
             position: relative;
             z-index: 2;
             text-align: center;
-            padding: 20px;
-            max-width: 800px;
+            padding: 25px;
+            max-width: 820px;
             pointer-events: none;
         }
 
         h1 {
-            font-size: 3.5rem;
+            font-size: 3rem;
             font-weight: 700;
-            margin-bottom: 30px;
+            margin-bottom: 25px;
             letter-spacing: 2px;
             text-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
-            transition: opacity 0.8s ease;
+            transition: opacity 0.8s ease, font-size 0.5s ease;
+        }
+
+        h1.compact {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            opacity: 0.7;
         }
 
         #message {
-            font-size: 1.6rem;
-            line-height: 1.6;
-            min-height: 80px;
-            color: #d1d5db;
+            font-size: 1.45rem;
+            line-height: 1.65;
+            min-height: 120px;
+            color: #e5e7eb;
+            white-space: pre-line;
             transition: opacity 0.4s ease, transform 0.4s ease;
         }
 
@@ -91,7 +98,7 @@
 
         .hint {
             position: absolute;
-            bottom: 30px;
+            bottom: 25px;
             font-size: 0.9rem;
             color: #6b7280;
             z-index: 2;
@@ -106,8 +113,9 @@
         }
 
         @media (max-width: 600px) {
-            h1 { font-size: 2.2rem; }
-            #message { font-size: 1.2rem; }
+            h1 { font-size: 2rem; }
+            h1.compact { font-size: 1.3rem; margin-bottom: 15px; }
+            #message { font-size: 1.1rem; line-height: 1.5; }
             #final-choice { font-size: 1.8rem; }
         }
     </style>
@@ -117,13 +125,13 @@
     <canvas id="canvas"></canvas>
 
     <div class="content" id="text-container">
-        <h1 id="title">Ось і настав цей момент якого ти так довго чекав</h1>
-        <p id="message">Натисни на экран, щоб прочитати...</p>
+        <h1 id="title">Те, що я хотіла сказати...</h1>
+        <p id="message">Натисни на екран, щоб прочитати</p>
     </div>
 
-    <div id="final-choice">Вибір за тобою</div>
+    <div id="final-choice">Вибір робити тобі</div>
 
-    <div class="hint" id="hint">Натисни в любому місці на екрані</div>
+    <div class="hint" id="hint">Натисни в будь-якому місці екрана</div>
 
     <script>
         const messages = [
@@ -223,9 +231,9 @@
 
 
         ];
-
-        const canvas = document.getElementById('canvas');
+const canvas = document.getElementById('canvas');
         const ctx = canvas.getContext('2d');
+        const titleEl = document.getElementById('title');
         const messageEl = document.getElementById('message');
         const textContainer = document.getElementById('text-container');
         const hintEl = document.getElementById('hint');
@@ -305,12 +313,11 @@
             flashOpacity = 0.25;
         }
 
-        // Молния бьёт каждые 10 секунд (10000 миллисекунд)
         setInterval(createLightning, 10000);
 
         function drawLightning() {
             if (flashOpacity > 0) {
-                ctx.fillStyle = rgba(210, 225, 255, ${flashOpacity});
+                ctx.fillStyle = `rgba(210, 225, 255, ${flashOpacity})`;
                 ctx.fillRect(0, 0, width, height);
                 flashOpacity -= 0.025;
             }
@@ -325,7 +332,7 @@
                     ctx.beginPath();
                     ctx.moveTo(seg.x1, seg.y1);
                     ctx.lineTo(seg.x2, seg.y2);
-                    ctx.strokeStyle = rgba(240, 248, 255, ${bolt.alpha});
+                    ctx.strokeStyle = `rgba(240, 248, 255, ${bolt.alpha})`;
                     ctx.lineWidth = seg.isBranch ? 1 : 2.5;
                     ctx.stroke();
                 }
@@ -351,7 +358,8 @@
                 y: height / 2 + y * scale
             };
         }
-      function drawWholeHeart(scale) {
+
+        function drawWholeHeart(scale) {
             ctx.save();
             ctx.beginPath();
             for (let t = 0; t <= Math.PI * 2; t += 0.02) {
@@ -403,68 +411,86 @@
         function drawShards() {
             for (let s of shards) {
                 s.x += s.vx;
-s.y += s.vy;
-s.vy += s.gravity;
-s.rotation += s.vRot;
-s.alpha -= 0.004;
-if (s.alpha <= 0) continue;
-ctx.save();
-ctx.translate(s.x, s.y);
-ctx.rotate(s.rotation);
-ctx.globalAlpha = s.alpha;
-ctx.fillStyle = s.color;
-ctx.beginPath();
-ctx.moveTo(0, -s.size);
-ctx.lineTo(s.size * 0.8, s.size * 0.6);
-ctx.lineTo(-s.size * 0.7, s.size * 0.4);
-ctx.closePath();
-ctx.fill();
-ctx.restore();
-}
-}
-function animate() {
-ctx.fillStyle = 'rgba(11, 13, 19, 0.4)';
-ctx.fillRect(0, 0, width, height);
-drawLightning();
-drawRain();
-const targetScale = Math.min(width, height) / 35;
-if (heartState === 'forming') {
-heartScale += (targetScale - heartScale) * 0.08;
-drawWholeHeart(heartScale);
-if (Math.abs(targetScale - heartScale) < 0.2) {
-heartState = 'whole';
-setTimeout(() => {
-heartState = 'shattered';
-createShards();
-}, 900);
-}
-} else if (heartState === 'whole') {
-drawWholeHeart(heartScale);
-} else if (heartState === 'shattered') {
-drawShards();
-}
-requestAnimationFrame(animate);
-}
-animate();
-let currentIndex = 0;
-document.body.addEventListener('click', () => {
-if (heartState !== 'hidden') return;
-if (currentIndex < messages.length) {
-messageEl.classList.add('fade-out');
-setTimeout(() => {
-messageEl.textContent = messages[currentIndex];
-messageEl.classList.remove('fade-out');
-currentIndex++;
-}, 400);
-} else {
-textContainer.style.transition = 'opacity 0.8s ease';
-textContainer.style.opacity = '0';
-hintEl.style.display = 'none';
-setTimeout(() => {
-heartState = 'forming';
-}, 600);
-}
-});
+                s.y += s.vy;
+                s.vy += s.gravity;
+                s.rotation += s.vRot;
+                s.alpha -= 0.004;
+
+                if (s.alpha <= 0) continue;
+
+                ctx.save();
+                ctx.translate(s.x, s.y);
+                ctx.rotate(s.rotation);
+                ctx.globalAlpha = s.alpha;
+                ctx.fillStyle = s.color;
+
+                ctx.beginPath();
+                ctx.moveTo(0, -s.size);
+                ctx.lineTo(s.size * 0.8, s.size * 0.6);
+                ctx.lineTo(-s.size * 0.7, s.size * 0.4);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function animate() {
+            ctx.fillStyle = 'rgba(11, 13, 19, 0.4)';
+            ctx.fillRect(0, 0, width, height);
+
+            drawLightning();
+            drawRain();
+
+            const targetScale = Math.min(width, height) / 35;
+
+            if (heartState === 'forming') {
+                heartScale += (targetScale - heartScale) * 0.08;
+                drawWholeHeart(heartScale);
+                if (Math.abs(targetScale - heartScale) < 0.2) {
+                    heartState = 'whole';
+                    setTimeout(() => {
+                        heartState = 'shattered';
+                        createShards();
+                    }, 900);
+                }
+            } else if (heartState === 'whole') {
+                drawWholeHeart(heartScale);
+            } else if (heartState === 'shattered') {
+                drawShards();
+            }
+
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        let currentIndex = 0;
+
+        document.body.addEventListener('click', () => {
+            if (heartState !== 'hidden') return;
+
+            if (currentIndex === 0) {
+                titleEl.classList.add('compact');
+            }
+
+            if (currentIndex < messages.length) {
+                messageEl.classList.add('fade-out');
+                hintEl.textContent = `Натисни далі (${currentIndex + 1} / ${messages.length})`;
+                setTimeout(() => {
+                    messageEl.textContent = messages[currentIndex];
+                    messageEl.classList.remove('fade-out');
+                    currentIndex++;
+                }, 400);
+            } else {
+                textContainer.style.transition = 'opacity 0.8s ease';
+                textContainer.style.opacity = '0';
+                hintEl.style.display = 'none';
+                
+                setTimeout(() => {
+                    heartState = 'forming';
+                }, 600);
+            }
+        });
     </script>
 </body>
 </html>
+
